@@ -1,0 +1,7 @@
+# ─────────────────────────────────────────────
+# Kubernetes Namespace para booking-service
+# ─────────────────────────────────────────────
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: reservas-ec

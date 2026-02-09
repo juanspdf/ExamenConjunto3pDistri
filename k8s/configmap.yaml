@@ -1,0 +1,16 @@
+# ─────────────────────────────────────────────
+# ConfigMap – Configuración no sensible
+# ─────────────────────────────────────────────
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: booking-config
+  namespace: reservas-ec
+data:
+  PORT: "5000"
+  DB_HOST: "postgres-booking"
+  DB_PORT: "5432"
+  DB_NAME: "bookingdb"
+  # Apuntan al host donde Docker Compose expone estos servicios
+  USER_SERVICE_URL: "http://host.minikube.internal:5003"
+  NOTIFICATION_SERVICE_URL: "http://host.minikube.internal:5002"

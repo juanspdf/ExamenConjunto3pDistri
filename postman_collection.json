@@ -1,0 +1,395 @@
+{
+	"info": {
+		"_postman_id": "app-reservas-k8s",
+		"name": "App Reservas – Docker Compose + K8s",
+		"description": "Colección completa para probar la arquitectura híbrida:\n- auth-service (Docker Compose :4000)\n- booking-service (Kubernetes :5000)\n- user-service (Docker Compose :5003)\n- notification-service (Docker Compose :5002)\n\nFlujo: Register → Login (guarda token automáticamente) → CRUD Reservas",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "AUTH_URL",
+			"value": "http://localhost:4000",
+			"type": "string"
+		},
+		{
+			"key": "BOOKING_URL",
+			"value": "http://localhost:5000",
+			"type": "string"
+		},
+		{
+			"key": "TOKEN",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "BOOKING_ID",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{TOKEN}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "Auth Service (Docker Compose)",
+			"item": [
+				{
+					"name": "Register",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Test K8s\",\n  \"email\": \"testk8s@test.com\",\n  \"password\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{AUTH_URL}}/api/register",
+							"host": ["{{AUTH_URL}}"],
+							"path": ["api", "register"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const res = pm.response.json();",
+									"if (res.token) {",
+									"    pm.collectionVariables.set('TOKEN', res.token);",
+									"    console.log('✅ Token guardado automáticamente');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"testk8s@test.com\",\n  \"password\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{AUTH_URL}}/api/login",
+							"host": ["{{AUTH_URL}}"],
+							"path": ["api", "login"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Me (perfil)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{AUTH_URL}}/api/me",
+							"host": ["{{AUTH_URL}}"],
+							"path": ["api", "me"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Booking Service – REST (Kubernetes)",
+			"item": [
+				{
+					"name": "Crear Reserva",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const res = pm.response.json();",
+									"if (res.reserva && res.reserva._id) {",
+									"    pm.collectionVariables.set('BOOKING_ID', res.reserva._id);",
+									"    console.log('✅ BOOKING_ID guardado:', res.reserva._id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fecha\": \"2026-03-15T10:00:00\",\n  \"servicio\": \"Suite Presidencial\"\n}"
+						},
+						"url": {
+							"raw": "{{BOOKING_URL}}/bookings",
+							"host": ["{{BOOKING_URL}}"],
+							"path": ["bookings"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Listar Reservas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{BOOKING_URL}}/bookings",
+							"host": ["{{BOOKING_URL}}"],
+							"path": ["bookings"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Próximas Reservas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{BOOKING_URL}}/reservas/proximas",
+							"host": ["{{BOOKING_URL}}"],
+							"path": ["reservas", "proximas"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cancelar Reserva",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{BOOKING_URL}}/reservas/{{BOOKING_ID}}/cancelar",
+							"host": ["{{BOOKING_URL}}"],
+							"path": ["reservas", "{{BOOKING_ID}}", "cancelar"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Reserva",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{BOOKING_URL}}/bookings/{{BOOKING_ID}}",
+							"host": ["{{BOOKING_URL}}"],
+							"path": ["bookings", "{{BOOKING_ID}}"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Booking Service – GraphQL (Kubernetes)",
+			"item": [
+				{
+					"name": "GraphQL – Listar Reservas",
+					"request": {
+						"auth": {"type": "inherit"},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "query {\n  bookings {\n    id\n    fecha\n    servicio\n    estado\n    fechaFormateada\n    createdAt\n  }\n}",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{BOOKING_URL}}/graphql",
+							"host": ["{{BOOKING_URL}}"],
+							"path": ["graphql"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GraphQL – Crear Reserva",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const res = pm.response.json();",
+									"if (res.data && res.data.createBooking && res.data.createBooking.booking) {",
+									"    pm.collectionVariables.set('BOOKING_ID', res.data.createBooking.booking.id);",
+									"    console.log('✅ BOOKING_ID guardado:', res.data.createBooking.booking.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {"type": "inherit"},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation CreateBooking($fecha: String!, $servicio: String!) {\n  createBooking(fecha: $fecha, servicio: $servicio) {\n    message\n    booking {\n      id\n      fecha\n      servicio\n      estado\n      fechaFormateada\n    }\n  }\n}",
+								"variables": "{\n  \"fecha\": \"2026-05-10T16:00:00\",\n  \"servicio\": \"Restaurante Gourmet\"\n}"
+							}
+						},
+						"url": {
+							"raw": "{{BOOKING_URL}}/graphql",
+							"host": ["{{BOOKING_URL}}"],
+							"path": ["graphql"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GraphQL – Cancelar Reserva",
+					"request": {
+						"auth": {"type": "inherit"},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation CancelBooking($bookingId: ID!) {\n  cancelBooking(bookingId: $bookingId) {\n    message\n    booking {\n      id\n      estado\n      canceladaEn\n    }\n  }\n}",
+								"variables": "{\n  \"bookingId\": \"{{BOOKING_ID}}\"\n}"
+							}
+						},
+						"url": {
+							"raw": "{{BOOKING_URL}}/graphql",
+							"host": ["{{BOOKING_URL}}"],
+							"path": ["graphql"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GraphQL – Próximas Reservas",
+					"request": {
+						"auth": {"type": "inherit"},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "query {\n  upcomingBookings {\n    id\n    fecha\n    servicio\n    estado\n    fechaFormateada\n  }\n}",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{BOOKING_URL}}/graphql",
+							"host": ["{{BOOKING_URL}}"],
+							"path": ["graphql"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Health Checks (Kubernetes)",
+			"item": [
+				{
+					"name": "Healthz",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{BOOKING_URL}}/healthz",
+							"host": ["{{BOOKING_URL}}"],
+							"path": ["healthz"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Readyz",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{BOOKING_URL}}/readyz",
+							"host": ["{{BOOKING_URL}}"],
+							"path": ["readyz"]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

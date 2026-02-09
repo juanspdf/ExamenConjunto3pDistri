@@ -1,0 +1,101 @@
+{
+	"_type": "export",
+	"__export_format": 4,
+	"resources": [
+		{
+			"_id": "wrk_booking_graphql",
+			"_type": "workspace",
+			"name": "Booking Service – GraphQL"
+		},
+		{
+			"_id": "env_booking",
+			"_type": "environment",
+			"name": "Local",
+			"data": {
+				"BASE_URL": "http://localhost:5000/graphql",
+				"TOKEN": "<pegar-tu-JWT-aquí>"
+			},
+			"parentId": "wrk_booking_graphql"
+		},
+		{
+			"_id": "req_create_booking",
+			"_type": "request",
+			"name": "Crear Reserva",
+			"method": "POST",
+			"url": "{{ BASE_URL }}",
+			"headers": [
+				{ "name": "Content-Type", "value": "application/json" },
+				{ "name": "Authorization", "value": "Bearer {{ TOKEN }}" }
+			],
+			"body": {
+				"mimeType": "application/json",
+				"text": "{ \"query\": \"mutation { createBooking(fecha: \\\"2026-04-15T10:00:00\\\", servicio: \\\"Hotel Quito\\\") { message booking { id userId servicio estado fechaFormateada } } }\" }"
+			},
+			"parentId": "wrk_booking_graphql"
+		},
+		{
+			"_id": "req_list_bookings",
+			"_type": "request",
+			"name": "Listar Reservas",
+			"method": "POST",
+			"url": "{{ BASE_URL }}",
+			"headers": [
+				{ "name": "Content-Type", "value": "application/json" },
+				{ "name": "Authorization", "value": "Bearer {{ TOKEN }}" }
+			],
+			"body": {
+				"mimeType": "application/json",
+				"text": "{ \"query\": \"{ bookings { id userId fecha servicio estado canceladaEn fechaFormateada createdAt updatedAt } }\" }"
+			},
+			"parentId": "wrk_booking_graphql"
+		},
+		{
+			"_id": "req_cancel_booking",
+			"_type": "request",
+			"name": "Cancelar Reserva",
+			"method": "POST",
+			"url": "{{ BASE_URL }}",
+			"headers": [
+				{ "name": "Content-Type", "value": "application/json" },
+				{ "name": "Authorization", "value": "Bearer {{ TOKEN }}" }
+			],
+			"body": {
+				"mimeType": "application/json",
+				"text": "{ \"query\": \"mutation { cancelBooking(bookingId: \\\"<BOOKING_ID>\\\") { message booking { id estado canceladaEn fechaFormateada } } }\" }"
+			},
+			"parentId": "wrk_booking_graphql"
+		},
+		{
+			"_id": "req_delete_booking",
+			"_type": "request",
+			"name": "Eliminar Reserva",
+			"method": "POST",
+			"url": "{{ BASE_URL }}",
+			"headers": [
+				{ "name": "Content-Type", "value": "application/json" },
+				{ "name": "Authorization", "value": "Bearer {{ TOKEN }}" }
+			],
+			"body": {
+				"mimeType": "application/json",
+				"text": "{ \"query\": \"mutation { deleteBooking(bookingId: \\\"<BOOKING_ID>\\\") { message booking { id servicio } } }\" }"
+			},
+			"parentId": "wrk_booking_graphql"
+		},
+		{
+			"_id": "req_upcoming_bookings",
+			"_type": "request",
+			"name": "Próximas Reservas",
+			"method": "POST",
+			"url": "{{ BASE_URL }}",
+			"headers": [
+				{ "name": "Content-Type", "value": "application/json" },
+				{ "name": "Authorization", "value": "Bearer {{ TOKEN }}" }
+			],
+			"body": {
+				"mimeType": "application/json",
+				"text": "{ \"query\": \"{ upcomingBookings { id servicio fecha estado fechaFormateada } }\" }"
+			},
+			"parentId": "wrk_booking_graphql"
+		}
+	]
+}
